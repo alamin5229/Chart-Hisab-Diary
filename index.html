@@ -754,6 +754,10 @@ html.smooth #dev.on .ryw,html.lite #dev.on .ryw{animation:rywin .85s cubic-bezie
 #dev:not(.on) .vb,#dev .vb{opacity:1;transform:none}
 }
 
+.cin{width:100%;box-sizing:border-box;font:inherit;font-size:1.5rem;text-align:center;padding:8px;border:1.2px solid #b8902f;border-radius:8px;background:transparent;color:var(--ink);margin:14px 0}
+#cmodal .btns{justify-content:space-between}
+.sopts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.sopts .chip{width:100%;justify-content:center;text-align:center}
 </style>
 <script>try{var _p=JSON.parse(localStorage.getItem("hishab-prefs-v1")||"{}"),_d=document.documentElement;if(_p.night)_d.classList.add("nite");if(_p.smooth!==0)_d.classList.add("smooth");if(typeof _p.pin==="string"&&_p.pin)_d.classList.add("lk")}catch(e){}</script>
 </head>
@@ -796,7 +800,7 @@ html.smooth #dev.on .ryw,html.lite #dev.on .ryw{animation:rywin .85s cubic-bezie
 </header>
 <div class="notew" id="notew"><div class="deco" id="dtop" aria-hidden="true"></div><div class="nl"><input class="ni" data-n="0" maxlength="60" autocomplete="off" spellcheck="false" aria-label="Note 1"><input class="ni" data-n="1" maxlength="60" autocomplete="off" spellcheck="false" aria-label="Note 2"><input class="ni" data-n="2" maxlength="60" autocomplete="off" spellcheck="false" aria-label="Note 3"></div></div>
 <div class="banner" id="banner" role="alert" hidden>⚠ This browser can’t save data here (private mode or blocked storage). Entries will be lost when you close the page — use <b>Backup</b> below to keep a copy.</div>
-<div class="cols"><span class="no">B</span><span>Q<button class="led" id="qled" data-on="false" aria-pressed="false" aria-label="Quantity multiplier"><span class="tn"></span><span class="tg"></span><span class="tr"></span><span class="gl"></span><span class="lb l1">×1</span><span class="lb l2">×2</span><span class="lb l3">×3</span><span class="nb"></span></button></span><span class="m"></span><span></span></div>
+<div class="cols"><span class="no">B</span><span>Q<button class="led" id="qled" data-on="false" aria-pressed="false" aria-label="Quantity multiplier"><span class="tn"></span><span class="tg"></span><span class="tr"></span><span class="gl"></span><span class="lb l1">×1</span><span class="lb l2">×2</span><span class="lb l3">Cus</span><span class="nb"></span></button></span><span class="m"></span><span></span></div>
 <div id="rows"></div>
 <div class="addrow"><span class="no" id="nextno"></span><span class="c"><input class="amt" id="new" type="text" inputmode="numeric" pattern="[0-9০-৯]*" enterkeyhint="done" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Qty" aria-label="New quantity"></span><span class="c"><span class="fr" id="hf"></span></span><span class="c"><span class="to" id="ht"></span></span><button class="ok" id="add" aria-label="Add">✓</button></div>
 <div class="mbar"><button class="mpill" id="mtog" aria-expanded="false">গুণ ▾</button><div class="chips" id="chips" hidden><button class="chip" data-m="4">৪ পিস</button><button class="chip" data-m="8">৮ পিস</button><button class="chip" data-m="c">কাস্টম</button><input class="amt cust" id="cust" type="text" inputmode="numeric" pattern="[0-9০-৯]*" autocomplete="off" placeholder="pcs" aria-label="Custom pieces" hidden></div></div>
@@ -837,6 +841,9 @@ html.smooth #dev.on .ryw,html.lite #dev.on .ryw{animation:rywin .85s cubic-bezie
 </div>
 <div id="plk" hidden></div>
 <div id="dev" role="dialog" aria-modal="true" aria-label="Developer information" hidden></div>
+<div class="modal" id="gmodal" role="dialog" aria-modal="true" aria-labelledby="gmsg" hidden><div class="box"><p id="gmsg">কোয়ান্টিটি লেখার আগে এই পাতার গুণক বেছে নিন।<br><small>ভুলে ×১ থাকলে হিসাব ভুল হতে পারে।</small></p><div class="sopts"><button class="chip" id="g1">×১ — সাধারণ</button><button class="chip" id="g2">×২ — দ্বিগুণ</button></div><p style="margin:12px 0 0;font-size:.8rem;opacity:.7">অন্য সংখ্যা (কাস্টম) লাগলে পাতায় বাটনটি ৩ বার ক্লিক করুন।</p></div></div>
+<div class="modal" id="cmodal" role="dialog" aria-modal="true" aria-labelledby="cmsg" hidden><div class="box"><p id="cmsg">কাস্টম গুণক — যেকোনো সংখ্যা দিন (২–৩০)</p><input class="cin" id="cin" type="text" inputmode="numeric" pattern="[0-9০-৯]*" enterkeyhint="done" autocomplete="off" aria-label="Custom multiplier"><div class="btns"><button class="chip" id="c1">×1</button><button class="chip" id="c2">×2</button><button class="chip on" id="cok">OK</button></div></div></div>
+<div class="modal" id="smodal" role="dialog" aria-modal="true" aria-labelledby="smsg" hidden><div class="box"><p id="smsg"></p><div class="sopts" id="sopts"></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="tmsg"></span><button id="tundo" hidden>Undo</button></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mmsg" hidden><div class="box"><p id="mmsg"></p><div class="btns"><button class="chip" id="mno">Cancel</button><button class="chip on" id="myes">OK</button></div></div></div>
 <script>
@@ -854,13 +861,15 @@ function parse(s){var t=String(s).replace(/[০-৯]/g,function(d){return BN.ind
 function num(x,max){x=Math.floor(+x);return isFinite(x)&&x>0?Math.min(x,max||MAXE):0}
 function nm(s,d){return String(s==null?d:s).replace(/[\u0000-\u001f]/g,"").slice(0,10)}
 function xbs(a){var d=[{n:"S",e:[]},{n:"XXL",e:[]}];if(!Array.isArray(a))return d;return[0,1].map(function(i){var o=a[i];if(!o||typeof o!=="object")return d[i];return{n:nm(o.n,d[i].n),e:Array.isArray(o.e)?o.e.map(function(n){return num(n)}):[]}})}
-function fsync(p){var a=p.xb[0].e,b=p.xb[1].e,o=Array.isArray(p.sm)?p.sm:[],qq=p.qm||1,ch=p.sq!==qq;p.e.forEach(function(v,i){if(ch||a[i]===undefined||b[i]===undefined||o[i]!==v){var Q=v*qq;a[i]=Math.ceil(Q/2);b[i]=Math.floor(Q/2)}});p.sq=qq;a.length=b.length=p.e.length;p.sm=p.e.slice();p.ab=0}
+function fsync(p){var a=p.xb[0].e,b=p.xb[1].e,o=Array.isArray(p.sm)?p.sm:[],qq=p.qm||1,ch=false;p.e.forEach(function(v,i){if(ch||a[i]===undefined||b[i]===undefined||o[i]!==v){var Q=v*EM(p,i);a[i]=Math.ceil(Q/2);b[i]=Math.floor(Q/2)}});p.sq=qq;a.length=b.length=p.e.length;p.sm=p.e.slice();p.ab=0}
 function pushDer(p){[1,2].forEach(function(j){BK(p)[j].e.forEach(function(v,i){var el=document.querySelector('.bamt[data-b="'+j+'"][data-i="'+i+'"]');if(el)el.value=v?v:""})})}
 function cmk(o){var r={};if(o&&typeof o==="object")Object.keys(o).forEach(function(k){var i=+k,v=o[k];if(!(i>=0)||!v||typeof v!=="object")return;var q={};["q","f","t"].forEach(function(a){if(Array.isArray(v[a])){var l=v[a].map(function(n){return num(n)}).filter(Boolean).slice(-2);if(l.length)q[a]=l}});if(q.q||q.f||q.t)r[i]=q});return r}
 function rmk(o,di){var m2={};Object.keys(o).forEach(function(k){k=+k;if(k<di)m2[k]=o[k];else if(k>di)m2[k-1]=o[k]});return m2}
 function MK(p,j){return j===0?p.mk:p.xm[j-1]}
 function BK(p){return[{n:p.n0,e:p.e}].concat(p.xb)}
-function mk(){return{d:Date.now(),e:[],mode:"",cm:0,v2:1,sty:Math.floor(Math.random()*3),qm:1,sq:1,mk:{},wt:[],ds:0,lay:"",n0:"M-L-XL",xb:[{n:"S",e:[]},{n:"XXL",e:[]}],ab:0,sm:[],xm:[{},{}],nt:["","",""]}}
+/* multiplier that was active WHEN entry i was made (changing x1/x2 later never touches old entries) */
+function EM(p,i){var m=p.em&&p.em[i];return(m>=1&&m<=30)?m:1}
+function mk(){return{d:Date.now(),e:[],em:[],ok:[],qt:1,qc:0,qs:0,mode:"",cm:0,v2:1,sty:Math.floor(Math.random()*3),qm:1,sq:1,mk:{},wt:[],ds:0,lay:"",n0:"M-L-XL",xb:[{n:"S",e:[]},{n:"XXL",e:[]}],ab:0,sm:[],xm:[{},{}],nt:["","",""]}}
 
 /* validate + repair anything loaded from storage / backup so a bad value can never crash the app */
 function clean(s){
@@ -871,11 +880,13 @@ function clean(s){
   var m=p.v2?String(p.mode==null?"":p.mode):"";
   if(m!=="4"&&m!=="8"&&m!=="c")m="";
   var d=+p.d;
-  var qm=[1,2,3].indexOf(+p.qm)>=0?+p.qm:(p.q2?2:1);
+  var oq0=Math.floor(+p.qm),oq=(oq0>=1&&oq0<=30)?oq0:(p.q2?2:1),qt0=+p.qt,qt=(qt0===1||qt0===2||qt0===3)?qt0:(oq===1?1:(oq===2?2:3)),qc0=Math.floor(+p.qc),qc=(qc0>=2&&qc0<=30)?qc0:((qt0!==1&&qt0!==2&&qt0!==3&&oq>2)?oq:0),qm=qt===1?1:(qt===2?2:(qc||1));
+  var emA=Array.isArray(p.em)?p.em:[],elen=Array.isArray(p.e)?p.e.length:0,em=[];
+  for(var ei=0;ei<elen;ei++){var q1=+emA[ei];em.push(q1>=1&&q1<=30?Math.floor(q1):oq)}
  var mkk={};
   if(p.mk&&typeof p.mk==="object")Object.keys(p.mk).forEach(function(k){var i=+k,o=p.mk[k];if(!(i>=0)||!o||typeof o!=="object")return;var r={};["q","f","t"].forEach(function(a){if(Array.isArray(o[a])){var l=o[a].map(function(n){return num(n)}).filter(Boolean).slice(-2);if(l.length)r[a]=l}});if(r.q||r.f||r.t)mkk[i]=r});
   var wt=Array.isArray(p.wt)?p.wt.map(function(w){return w&&typeof w==="object"?{r:num(w.r),m:num(w.m)}:null}).filter(function(w){return w&&w.r}).slice(-2):[];
-  pages.push({d:isFinite(d)&&d>0?d:Date.now(),e:Array.isArray(p.e)?p.e.map(function(n){return num(n)}):[],mode:m,cm:num(p.cm),v2:1,sty:[0,1,2].indexOf(+p.sty)>=0?+p.sty:0,qm:qm,sq:([1,2,3].indexOf(+p.sq)>=0?+p.sq:(qm===1?1:0)),mk:mkk,wt:wt,ds:(isFinite(+p.ds)&&+p.ds>=0)?Math.floor(+p.ds):pages.length,lay:p.lay==="b"?"b":"",n0:nm(p.n0,"M-L-XL"),xb:xbs(p.xb),ab:[0,1,2].indexOf(+p.ab)>=0?+p.ab:0,sm:Array.isArray(p.sm)?p.sm.map(function(n){return num(n)}):[],xm:[cmk(p.xm&&p.xm[0]),cmk(p.xm&&p.xm[1])],nt:(function(v){var a=Array.isArray(v)?v:[v];return[0,1,2].map(function(i){return String(a[i]==null?"":a[i]).replace(/[\u0000-\u001f]/g,"").slice(0,60)})})(p.nt)});
+  pages.push({d:isFinite(d)&&d>0?d:Date.now(),e:Array.isArray(p.e)?p.e.map(function(n){return num(n)}):[],em:em,ok:(function(a){var r=[];for(var i=0;i<elen;i++)r.push(Array.isArray(a)&&a[i]?1:0);return r})(p.ok),qt:qt,qc:qc,qs:((+p.qs===1)||elen>0)?1:0,mode:m,cm:num(p.cm),v2:1,sty:[0,1,2].indexOf(+p.sty)>=0?+p.sty:0,qm:qm,sq:([1,2,3].indexOf(+p.sq)>=0?+p.sq:(qm===1?1:0)),mk:mkk,wt:wt,ds:(isFinite(+p.ds)&&+p.ds>=0)?Math.floor(+p.ds):pages.length,lay:p.lay==="b"?"b":"",n0:nm(p.n0,"M-L-XL"),xb:xbs(p.xb),ab:[0,1,2].indexOf(+p.ab)>=0?+p.ab:0,sm:Array.isArray(p.sm)?p.sm.map(function(n){return num(n)}):[],xm:[cmk(p.xm&&p.xm[0]),cmk(p.xm&&p.xm[1])],nt:(function(v){var a=Array.isArray(v)?v:[v];return[0,1,2].map(function(i){return String(a[i]==null?"":a[i]).replace(/[\u0000-\u001f]/g,"").slice(0,60)})})(p.nt)});
  });
  if(!pages.length)return null;
  var c=Math.floor(+s.cur);if(!isFinite(c)||c<0||c>=pages.length)c=pages.length-1;
@@ -932,9 +943,9 @@ function sumHTML(r,m,sty){
 function peek(){var v=parse($("new").value);$("hf").textContent=v?run+1:"";$("ht").textContent=v?run+v:""}
 var LIM=30,wk="";
 function checkWarn(){
- var p=P(),bad=[],qm=p.qm;
+ var p=P(),bad=[],qm=p.qm,okA=p.ok||[];
  document.querySelectorAll("#rows .row").forEach(function(r,i){
-  var bb=r.dataset.b!==undefined,dv=((bb?BK(p)[+r.dataset.b].e[+r.dataset.i]:p.e[i])||0)*((bb&&+r.dataset.b>0)?1:qm),o=dv>LIM;r.classList.toggle("over",o);if(o)bad.push({n:(bb?+r.dataset.i:i)+1,v:dv});
+  var bb=r.dataset.b!==undefined,ri=bb?+r.dataset.i:i,dv=((bb?BK(p)[+r.dataset.b].e[+r.dataset.i]:p.e[i])||0)*((bb&&+r.dataset.b>0)?1:EM(p,ri)),o=dv>LIM&&!(okA[ri]&&!(bb&&+r.dataset.b>0));r.classList.toggle("over",o);if(o)bad.push({n:(bb?+r.dataset.i:i)+1,v:dv});
  });
  var nv=parse($("new").value)*qm;$("new").classList.toggle("over",nv>LIM);if(nv>LIM)bad.push({n:0,v:nv});
  var k=bad.map(function(b){return b.n+":"+b.v}).join(",");
@@ -971,7 +982,7 @@ function renderMarks(fresh){
   if(any){row.classList.remove("flash");void row.offsetWidth;row.classList.add("flash")}
  });
 }
-function snapBase(){var p=P(),m=mult();return{e:p.e.slice(),qm:p.qm,run:p.e.reduce(function(a,b){return a+b},0),m:(p.mode&&m)?m:0}}
+function snapBase(){var p=P(),m=mult();return{e:p.e.slice(),em:(p.em||[]).slice(),qm:p.qm,run:p.e.reduce(function(a,b){return a+b},0),m:(p.mode&&m)?m:0}}
 /* compare the page before/after an edit and strike out whatever is no longer right */
 function commit(){
  var b=base;base=null;if(!b)return;
@@ -981,7 +992,7 @@ function commit(){
   var ov=b.e[i]||0,nv=p.e[i]||0,of=fo+1,ot=fo+ov,nf=fn+1,nt=fn+nv;
   fo+=ov;fn+=nv;
   if(ov<=0)continue;
-  if(ov!==nv)add(i,"q",ov*mul);
+  if(ov!==nv)add(i,"q",ov*(b.em[i]||1));
   if(of!==nf)add(i,"f",of);
   if(ot!==nt)add(i,"t",ot);
  }
@@ -1008,14 +1019,14 @@ function renderMarksB(fresh){
   if(any){row.classList.remove("flash");void row.offsetWidth;row.classList.add("flash")}
  });
 }
-function snapBaseB(){var p=P(),m=mult();return{e:BK(p).map(function(b){return b.e.slice()}),qm:p.qm,run:p.e.reduce(function(a,c){return a+c},0),m:(p.mode&&m)?m:0}}
+function snapBaseB(){var p=P(),m=mult();return{e:BK(p).map(function(b){return b.e.slice()}),em:(p.em||[]).slice(),qm:p.qm,run:p.e.reduce(function(a,c){return a+c},0),m:(p.mode&&m)?m:0}}
 function commitB(){
  var b=baseB;baseB=null;if(!b)return;var p=P();if(p.lay!=="b")return;
  var fresh={},ch=false;
  function add(j,i,key,val){var mk=MK(p,j),m=mk[i]||(mk[i]={});(m[key]=m[key]||[]).push(val);if(m[key].length>2)m[key].shift();fresh[j+"."+i+"."+key]=1;ch=true}
  BK(p).forEach(function(blk,j){var fo=0,fn=0,old=b.e[j]||[];
   for(var i=0;i<old.length;i++){var ov=old[i]||0,nv=blk.e[i]||0,of=fo+1,ot=fo+ov,nf=fn+1,nt=fn+nv;fo+=ov;fn+=nv;if(ov<=0)continue;
-   if(ov!==nv)add(j,i,"q",j?ov:ov*b.qm);if(of!==nf)add(j,i,"f",of);if(ot!==nt)add(j,i,"t",ot)}});
+   if(ov!==nv)add(j,i,"q",j?ov:ov*(b.em[i]||1));if(of!==nf)add(j,i,"f",of);if(ot!==nt)add(j,i,"t",ot)}});
  var nrun=p.e.reduce(function(a,c){return a+c},0);
  if(b.run>0&&b.run!==nrun){p.wt.push({r:b.run,m:b.m});if(p.wt.length>2)p.wt.shift();freshHand=true;ch=true}
  if(!ch)return;
@@ -1025,7 +1036,7 @@ function recalcB(p,fr,tt){
  var bk=BK(p),k=0;run=0;
  bk.forEach(function(b,j){var r=0;b.e.forEach(function(v){var f=r+1;r+=v;if(fr[k]&&tt[k]){fr[k].textContent=v>0?f:"—";tt[k].textContent=v>0?r:"—"}k++});
   var t=$("bt"+j);if(t)t.textContent=r;if(j===p.ab)run=r;var mm=mult(),on=!!(p.mode&&mm),bm=$("bm"+j);if(bm)if(bm){bm.className="bm"+(freshHand&&j===0?" fresh":"");bm.innerHTML=j===0?wasHTML()+(on?sumHTML(r,mm,(p.sty||0)%3):""):""}});
- peek();$("qled").dataset.on=String(p.qm>1);$("qled").dataset.lv=String(p.qm);$("qled").setAttribute("aria-pressed",String(p.qm>1));
+ peek();qledSync(p);
  document.querySelectorAll(".chip[data-m]").forEach(function(c){c.classList.toggle("on",c.dataset.m===p.mode)});
  $("cust").hidden=p.mode!=="c";$("cust").value=p.cm||"";
  var m2=mult(),on2=!!(p.mode&&m2);
@@ -1040,7 +1051,7 @@ function recalc(){
  $("mtog").hidden=false;
  run=0;
  p.e.forEach(function(v,i){var f=run+1;run+=v;if(fr[i]&&tt[i]){fr[i].textContent=v>0?f:"—";tt[i].textContent=v>0?run:"—"}});
- peek();$("qled").dataset.on=String(p.qm>1);$("qled").dataset.lv=String(p.qm);$("qled").setAttribute("aria-pressed",String(p.qm>1));$("qled").setAttribute("aria-label","Quantity multiplier x"+p.qm+" (tap to switch, double-tap for x3)");
+ peek();qledSync(p);$("qled").setAttribute("aria-label","Quantity multiplier x"+p.qm+" (tap to switch)");
  document.querySelectorAll(".chip[data-m]").forEach(function(c){c.classList.toggle("on",c.dataset.m===p.mode)});
  $("cust").hidden=p.mode!=="c";
  var m=mult(),on=!!(p.mode&&m);
@@ -1053,12 +1064,13 @@ function recalc(){
  $("clrcut").hidden=!(Object.keys(p.mk).length||p.wt.length);
  checkWarn();
 }
+function qledSync(p){var q=$("qled"),t=p.qt||1;q.dataset.on=String(t>1);q.dataset.lv=String(t);q.setAttribute("aria-pressed",String(t>1));var l=q.querySelector(".l3");if(l)l.textContent=p.qc?"\u00d7"+p.qc:"Cus";actB(p)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function blockHTML(p){
  var bk=BK(p),qm=p.qm,h='<div class="blks">';
  bk.forEach(function(b,j){
   h+='<div class="bk" data-b="'+j+'"><div class="bh"><input class="blab" data-b="'+j+'" maxlength="10" placeholder="Size" value="'+esc(b.n)+'" aria-label="Block '+(j+1)+' name"></div><div class="bcol"><span>B</span><span>Q</span><span>From</span><span>To</span></div>';
-  b.e.forEach(function(v,i){h+='<div class="row brow" data-b="'+j+'" data-i="'+i+'" style="--i:'+Math.min(i,12)+'"><button class="bno" data-bd="'+j+':'+i+'" aria-label="Delete entry '+(i+1)+'">'+(i+1)+'</button><span class="c"><input class="bamt'+(j?' der':'')+'"'+' data-b="'+j+'" data-i="'+i+'" type="text" inputmode="numeric" pattern="[0-9\u09E6-\u09EF]*" enterkeyhint="done" autocomplete="off" value="'+(v?(j?v:v*qm):"")+'" aria-label="Quantity '+(i+1)+'"></span><span class="c"><span class="fr"></span></span><span class="c"><span class="to"></span></span></div>'});
+  b.e.forEach(function(v,i){h+='<div class="row brow" data-b="'+j+'" data-i="'+i+'" style="--i:'+Math.min(i,12)+'"><button class="bno" data-bd="'+j+':'+i+'" aria-label="Delete entry '+(i+1)+'">'+(i+1)+'</button><span class="c"><input class="bamt'+(j?' der':'')+'"'+' data-b="'+j+'" data-i="'+i+'" type="text" inputmode="numeric" pattern="[0-9\u09E6-\u09EF]*" enterkeyhint="done" autocomplete="off" value="'+(v?(j?v:v*EM(p,i)):"")+'" aria-label="Quantity '+(i+1)+'"></span><span class="c"><span class="fr"></span></span><span class="c"><span class="to"></span></span></div>'});
   h+='<div class="bt"><span>\u03a3</span><b id="bt'+j+'">0</b></div><div class="bm" id="bm'+j+'"></div></div>';
  });
  return h+'</div>';
@@ -1067,11 +1079,12 @@ function actB(p){
  var n=$("new");
  if(p.lay==="b"){n.placeholder="Qty \u00b7 "+(BK(p)[p.ab].n||"?");document.querySelectorAll(".bk").forEach(function(e){e.classList.toggle("act",+e.dataset.b===p.ab)})}
  else n.placeholder="Qty";
+ if((p.qm||1)>1)n.placeholder+=" \u00d7"+p.qm;
 }
 function render(){
  var p=P(),h="";
  p.e.forEach(function(v,i){
-  h+='<div class="row" style="--i:'+Math.min(i,12)+'"><span class="no">'+(i+1)+'</span><span class="c"><input class="amt" data-i="'+i+'" type="text" inputmode="numeric" pattern="[0-9০-৯]*" enterkeyhint="done" autocomplete="off" value="'+(v?v*p.qm:"")+'" aria-label="Quantity '+(i+1)+'"></span><span class="c"><span class="fr"></span></span><span class="c"><span class="to"></span></span><button class="del" data-d="'+i+'" aria-label="Delete entry '+(i+1)+'">×</button></div>';
+  h+='<div class="row" style="--i:'+Math.min(i,12)+'"><span class="no">'+(i+1)+'</span><span class="c"><input class="amt" data-i="'+i+'" type="text" inputmode="numeric" pattern="[0-9০-৯]*" enterkeyhint="done" autocomplete="off" value="'+(v?v*EM(p,i):"")+'" aria-label="Quantity '+(i+1)+'"></span><span class="c"><span class="fr"></span></span><span class="c"><span class="to"></span></span><button class="del" data-d="'+i+'" aria-label="Delete entry '+(i+1)+'">×</button></div>';
  });
  if(p.lay==="b"){fsync(p);h=blockHTML(p)}
  $("rows").innerHTML=h;
@@ -1259,15 +1272,15 @@ $("rows").addEventListener("input",function(e){
  var el=e.target,p=P();
  if(!el.classList.contains("amt"))return;
  var v=parse(el.value),s=v?String(v):"";if(el.value!==s)el.value=s;
- p.e[+el.dataset.i]=v?Math.max(1,Math.round(v/p.qm)):0;recalc();save();
+ p.e[+el.dataset.i]=v?Math.max(1,Math.round(v/EM(p,+el.dataset.i))):0;recalc();save();
 });
 $("rows").addEventListener("change",function(e){
  var el=e.target,p=P();
- if(el.classList.contains("amt")){var v=p.e[+el.dataset.i]||0;el.value=v?v*p.qm:""}
+ if(el.classList.contains("amt")){var v=p.e[+el.dataset.i]||0;el.value=v?v*EM(p,+el.dataset.i):""}
 });
 $("rows").addEventListener("click",function(e){
  var b=e.target.closest?e.target.closest("[data-d]"):null;if(!b)return;
- snap();var p=P(),di=+b.dataset.d,m2={};p.e.splice(di,1);
+ snap();var p=P(),di=+b.dataset.d,m2={};p.e.splice(di,1);if(p.em)p.em.splice(di,1);if(p.ok)p.ok.splice(di,1);
  Object.keys(p.mk).forEach(function(k){k=+k;if(k<di)m2[k]=p.mk[k];else if(k>di)m2[k-1]=p.mk[k]});p.mk=m2;
  save();render();toast("Entry deleted",true);
 });
@@ -1276,12 +1289,44 @@ $("rows").addEventListener("focusout",function(e){if(e.target.classList&&e.targe
 $("rows").addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.classList.contains("amt")){e.preventDefault();e.target.blur()}});
 document.addEventListener("animationend",function(e){var c=e.target.classList;if(!c)return;if(c.contains("wr"))c.remove("wr");if(c.contains("flash"))c.remove("flash")});
 $("clrcut").onclick=function(){snap();var p=P();p.mk={};p.wt=[];p.xm=[{},{}];save();render();toast("Cuts cleared",true)};
+function pushEntries(parts,m,keep){
+ var pp=P();if(!Array.isArray(pp.em))pp.em=[];if(!Array.isArray(pp.ok))pp.ok=[];
+ parts.forEach(function(x){pp.e.push(x);pp.em.push(m);pp.ok.push(keep?1:0)});
+ if(pp.lay==="b")fsync(pp);
+ $("new").value="";save();render();
+ var rr=document.querySelectorAll(pp.lay==="b"?'#rows .row[data-b="'+pp.ab+'"]':"#rows .row");
+ for(var k=Math.max(0,rr.length-parts.length);k<rr.length;k++)rr[k].classList.add("newrow");
+ $("new").focus();revealLast();
+}
+function splitN(v,n){var b=Math.floor(v/n),r=v%n,a=[];for(var i=0;i<n;i++)a.push(b+(i<r?1:0));return a}
+function closeSplit(){$("smodal").hidden=true;$("new").focus()}
+function offerSplit(v,m,Q){
+ var maxB=Math.max(1,Math.floor(LIM/m)),minP=Math.ceil(v/maxB),opts=[];
+ for(var n=minP;n<=minP+2&&n<=v;n++){if(n===minP||Q/n>=12)opts.push(splitN(v,n))}
+ $("smsg").textContent=(m>1?v+" × "+m+" = "+Q:""+Q)+" — সীমা "+LIM+"-এর বেশি। কী করবেন?";
+ var h='<button class="chip on sopt" data-k="keep">একটাই লাইনে থাকুক · '+Q+'</button>';
+ opts.forEach(function(parts,k){h+='<button class="chip on sopt" data-k="'+k+'">'+parts.length+' ভাগ · '+parts.map(function(x){return x*m}).join(" + ")+'</button>'});
+ h+='<button class="chip sopt" data-k="-1">বাতিল</button>';
+ $("sopts").innerHTML=h;
+ $("sopts").onclick=function(e){
+  var b=e.target.closest?e.target.closest("[data-k]"):null;if(!b)return;
+  var k=b.dataset.k;$("smodal").hidden=true;
+  if(k==="keep")pushEntries([v],m,true);
+  else if(+k>=0)pushEntries(opts[+k],m,false);
+  else $("new").focus();
+ };
+ $("smodal").hidden=false;
+}
 function add(){
+ if(!P().qs){openChoose();return}
  var v=parse($("new").value);
  if(!v){$("new").focus();return}
- var pp=P();pp.e.push(v);if(pp.lay==="b")fsync(pp);
- $("new").value="";save();render();var rr=document.querySelectorAll(pp.lay==="b"?'#rows .row[data-b="'+pp.ab+'"]':"#rows .row");if(rr.length)rr[rr.length-1].classList.add("newrow");$("new").focus();revealLast();
+ var m=P().qm||1,Q=v*m;
+ if(Q>LIM){offerSplit(v,m,Q);return}
+ pushEntries([v],m);
 }
+$("smodal").addEventListener("click",function(e){if(e.target===this)closeSplit()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("smodal").hidden)closeSplit()});
 $("new").addEventListener("input",function(){var v=parse(this.value),s=v?String(v):"";if(this.value!==s)this.value=s;peek();checkWarn()});
 $("new").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();add()}});
 $("add").onclick=add;
@@ -1291,13 +1336,43 @@ $("add").addEventListener("mousedown",function(e){e.preventDefault()});
 function popQ(){document.querySelectorAll(".row .amt,.row .bamt").forEach(function(el,i){el.style.animationDelay=(i*30)+"ms";el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")})}
 function tap(b){b.classList.remove("tap");void b.offsetWidth;b.classList.add("tap");setTimeout(function(){b.classList.remove("tap")},560)}
 var qT=0;
-function setQ(v,b){var p=P();p.qm=v;save();render();popQ();tap(b)}
-/* single tap: x1 <-> x2 (waits a moment to see if a 2nd tap follows) · double tap: x3 */
+function setQT(t,v,b){var p=P();p.qs=1;p.qt=t;if(t===1)p.qm=1;else if(t===2)p.qm=2;else{if(v)p.qc=v;p.qm=p.qc||1}save();recalc();if(b)tap(b)}   /* affects NEW entries only */
+function openCustom(){
+ var m=$("cmsg");m.textContent="কাস্টম গুণক — যেকোনো সংখ্যা দিন (২–৩০)";m.style.color="";
+ $("cin").value=P().qc||"";$("cmodal").hidden=false;
+ setTimeout(function(){$("cin").focus();$("cin").select()},30);
+}
+function closeCustom(){$("cmodal").hidden=true}
+/* 1 tap: x1 <-> x2 (custom -> x1) · 3 quick taps: custom number popup · 2 taps: nothing */
+var qN=0,qT=0;
 $("qled").onclick=function(){
- var b=this;
- if(qT){clearTimeout(qT);qT=0;setQ(3,b);return}
- qT=setTimeout(function(){qT=0;setQ(P().qm===1?2:1,b)},240);
+ var b=this;qN++;clearTimeout(qT);
+ if(qN>=3){qN=0;openCustom();return}
+ qT=setTimeout(function(){
+  var n=qN;qN=0;
+  if(n===1)setQT((P().qt||1)===1?2:1,0,b);
+ },320);
 };
+function openChoose(){var t=P().qt||1;$("g1").classList.toggle("on",t===1);$("g2").classList.toggle("on",t===2);$("gmodal").hidden=false}
+function pickG(t){$("gmodal").hidden=true;setQT(t,0,$("qled"));$("new").focus()}
+$("g1").onclick=function(){pickG(1)};
+$("g2").onclick=function(){pickG(2)};
+$("gmodal").addEventListener("click",function(e){if(e.target===this)$("gmodal").hidden=true});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("gmodal").hidden)$("gmodal").hidden=true});
+/* user must pick the multiplier of a fresh page BEFORE typing a quantity */
+$("new").addEventListener("focus",function(){if(!P().qs){this.blur();openChoose()}});
+function okCustom(){
+ var v=parse($("cin").value);
+ if(v<2||v>30){var m=$("cmsg");m.textContent="২ থেকে ৩০ এর মধ্যে একটি সংখ্যা দিন";m.style.color="#c4182e";$("cin").focus();return}
+ $("cmodal").hidden=true;setQT(3,v,$("qled"));$("new").focus();
+}
+$("cok").onclick=okCustom;
+$("c1").onclick=function(){$("cmodal").hidden=true;setQT(1,0,$("qled"))};
+$("c2").onclick=function(){$("cmodal").hidden=true;setQT(2,0,$("qled"))};
+$("cin").addEventListener("input",function(){var v=parse(this.value),s=v?String(v):"";if(this.value!==s)this.value=s});
+$("cin").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();okCustom()}});
+$("cmodal").addEventListener("click",function(e){if(e.target===this)closeCustom()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("cmodal").hidden)closeCustom()});
 $("mtog").onclick=function(){mopen=!mopen;recalc()};
 $("sty").onclick=function(){var p=P();p.sty=((p.sty||0)+1)%3;save();recalc()};
 $("chips").addEventListener("click",function(e){
@@ -1320,16 +1395,16 @@ $("rows").addEventListener("input",function(e){
  if(el.classList.contains("blab")){var j=+el.dataset.b,t=nm(el.value,"");if(j===0)p.n0=t;else p.xb[j-1].n=t;save();actB(p);return}
  if(!el.classList.contains("bamt"))return;
  var v=parse(el.value),s=v?String(v):"";if(el.value!==s)el.value=s;
- var j=+el.dataset.b,i=+el.dataset.i,q=v?(j===0?Math.max(1,Math.round(v/p.qm)):v):0;if(j===0){p.e[i]=q;fsync(p);pushDer(p)}else p.xb[j-1].e[i]=q;recalc();save();
+ var j=+el.dataset.b,i=+el.dataset.i,q=v?(j===0?Math.max(1,Math.round(v/EM(p,i))):v):0;if(j===0){p.e[i]=q;fsync(p);pushDer(p)}else p.xb[j-1].e[i]=q;recalc();save();
 });
 $("rows").addEventListener("change",function(e){
  var el=e.target,p=P();
- if(el.classList.contains("bamt")){var v=BK(p)[+el.dataset.b].e[+el.dataset.i]||0;el.value=v?(+el.dataset.b?v:v*p.qm):""}
+ if(el.classList.contains("bamt")){var v=BK(p)[+el.dataset.b].e[+el.dataset.i]||0;el.value=v?(+el.dataset.b?v:v*EM(p,+el.dataset.i)):""}
 });
 $("rows").addEventListener("click",function(e){
  var p=P(),d=e.target.closest?e.target.closest("[data-bd]"):null;
  if(d){
-  var a=d.dataset.bd.split(":"),j=+a[0],i=+a[1];snap();p.e.splice(i,1);p.xb[0].e.splice(i,1);p.xb[1].e.splice(i,1);if(Array.isArray(p.sm))p.sm.splice(i,1);fsync(p);
+  var a=d.dataset.bd.split(":"),j=+a[0],i=+a[1];snap();p.e.splice(i,1);if(p.em)p.em.splice(i,1);if(p.ok)p.ok.splice(i,1);p.xb[0].e.splice(i,1);p.xb[1].e.splice(i,1);if(Array.isArray(p.sm))p.sm.splice(i,1);fsync(p);
   p.mk=rmk(p.mk,i);p.xm=p.xm.map(function(o){return rmk(o,i)});
   save();render();toast("Entry deleted",true);return;
  }
@@ -1638,7 +1713,7 @@ function buildStats(){
  ps.forEach(function(p,i){
   var t=0;p.e.forEach(function(v){t+=v;if(v>0)ent++});
   tots.push(t);all+=t;if(t>mx){mx=t;mxp=i}
-  var qm=[1,2,3].indexOf(p.qm)>=0?p.qm:1;q[qm-1]++;if(p.lay==="b")blk++;
+  q[(p.qt||1)-1]++;if(p.lay==="b")blk++;
  });
  var cur=tots[state.cur]||0,avg=ps.length?Math.round(all/ps.length):0;
  var h='<div class="pst">'
@@ -1656,7 +1731,7 @@ function buildStats(){
   h+='<button class="pb'+(i===state.cur?' cu':'')+'" data-i="'+i+'" aria-label="Page '+(i+1)+': '+tots[i]+'" style="--r:'+r.toFixed(3)+';--d:'+Math.min((i-from)*22,500)+'ms"><em>'+(tots[i]||'')+'</em><i></i><span>'+(i+1)+'</span></button>';
  }
  h+='</div><div class="pnote">কোনো পাতার বারে ট্যাপ করলে সেই পাতায় চলে যাবেন।</div>';
- h+='<div class="psec">পাতার ধরন</div><div class="pcr"><div><b>'+q[0]+'</b><small>×১</small></div><div><b>'+q[1]+'</b><small>×২</small></div><div><b>'+q[2]+'</b><small>×৩</small></div><div><b>'+blk+'</b><small>৩ ভাগ</small></div></div>';
+ h+='<div class="psec">পাতার ধরন</div><div class="pcr"><div><b>'+q[0]+'</b><small>×১</small></div><div><b>'+q[1]+'</b><small>×২</small></div><div><b>'+q[2]+'</b><small>কাস্টম</small></div><div><b>'+blk+'</b><small>৩ ভাগ</small></div></div>';
  panes[0].innerHTML=h;
  countUp($("pbig"),all);
  var c=$("pch");if(c)c.scrollLeft=c.scrollWidth;
@@ -1678,7 +1753,7 @@ function doSearch(){
   var t=0,qm=[1,2,3].indexOf(p.qm)>=0?p.qm:1;
   p.e.forEach(function(v,i){
    t+=v;
-   if(isN&&v>0&&out.length<MAX&&String(v*qm).indexOf(qn)>=0)out.push({p:pi,i:i,k:"এন্ট্রি "+(i+1),v:v*qm});
+   if(isN&&v>0&&out.length<MAX&&String(v*EM(p,i)).indexOf(qn)>=0)out.push({p:pi,i:i,k:"এন্ট্রি "+(i+1),v:v*EM(p,i)});
   });
   if(isN&&t>0&&String(t)===qn&&out.length<MAX)out.push({p:pi,i:-1,k:"পাতার মোট",v:t});
   (p.nt||[]).forEach(function(s,j){if(s&&out.length<MAX&&s.toLowerCase().indexOf(ql)>=0)out.push({p:pi,i:-1,k:"নোট: "+esc(s),v:""})});
